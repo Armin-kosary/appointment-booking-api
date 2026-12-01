@@ -20,6 +20,7 @@ Customers pick a provider and a service, see the slots that are actually free, a
 - Cancellation and rescheduling with a configurable safety window.
 - Validation at the edge, consistent error mapping for Prisma error codes, request throttling on auth routes.
 - OpenAPI documentation at `/docs`, generated from the DTOs.
+- A dependency-free demo frontend in `web/` (vanilla HTML, CSS and JavaScript).
 - Unit tests for the pure rules and end-to-end tests against a real PostgreSQL database, including a concurrency test.
 
 ## Architecture
@@ -163,11 +164,24 @@ npm run start:dev
 
 Swagger: `http://localhost:3000/docs` · Health: `http://localhost:3000/api/health`
 
+## Frontend
+
+`web/` contains a small demo UI written in plain HTML, CSS and JavaScript. It has no build step and no dependencies: log in, pick a service, choose a free slot, and manage your bookings.
+
+```bash
+npm run web
+```
+
+Open `http://localhost:5173`. The page calls `http://localhost:3000/api` by default; pass another base with `?api=http://host:port/api` if needed. CORS is enabled on the API for this cross-origin demo.
+
+The UI covers login and registration, the provider list, slot selection, booking and cancellation. Provider and admin workflows stay in Swagger on purpose, so the frontend remains a thin layer over the API.
+
 ## Seed data
 
 | Account | Password | Role |
 | --- | --- | --- |
 | `admin@nobat.dev` | `Admin123!` | Admin |
+| `customer@nobat.dev` | `Seed123!` | Customer |
 | `sara@nobat.dev` | `Seed123!` | Provider |
 | `reza@nobat.dev` | `Seed123!` | Provider |
 
@@ -223,6 +237,11 @@ prisma/
   seed.ts
 test/
   app.e2e-spec.ts
+web/
+  index.html
+  styles.css
+  app.js
+  server.mjs
 ```
 
 ## Design decisions
