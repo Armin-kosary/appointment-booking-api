@@ -1,0 +1,129 @@
+// Prisma schema for the Nobat appointment booking API.
+//
+// Design note: `Booking.slotKey` is a nullable unique column. While a booking is
+// active it holds `${providerId}:${startsAt.toISOString()}`; when the booking is
+// cancelled it is set back to NULL, which frees the slot. PostgreSQL treats
+// NULLs as distinct in a unique index, so any number of cancelled bookings can
+// coexist while only one active booking can own a given start time.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  CUSTOMER
+  PROVIDER
+  ADMIN
+}
+
+enum BookingStatus {
+  CONFIRMED
+  COMPLETED
+  CANCELLED
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  fullName     String
+  role         Role     @default(CUSTOMER)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  providerProfile ProviderProfile?
+  bookings        Booking[]       @relation("CustomerBookings")
+  refreshTokens   RefreshToken[]
+
+  @@map("users")
+}
+
+model ProviderProfile {
+  id        String   @id @default(cuid())
+  userId    String   @unique
+  title     String
+  bio       String?
+  address   String?
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  services     Service[]
+  workingHours WorkingHour[]
+  bookings     Booking[]
+
+  @@map("provider_profiles")
+}
+
+model Service {
+  id          String   @id @default(cuid())
+  providerId  String
+  title       String
+  durationMin Int
+  priceToman  Int
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  provider ProviderProfile @relation(fields: [providerId], references: [id], onDelete: Cascade)
+  bookings Booking[]
+
+  @@index([providerId])
+  @@map("services")
+}
+
+model WorkingHour {
+  id          String @id @default(cuid())
+  providerId  String
+  weekday     Int // ISO weekday: 1 = Monday ... 7 = Sunday
+  startMinute Int // minutes from midnight, provider timezone
+  endMinute   Int
+
+  provider ProviderProfile @relation(fields: [providerId], references: [id], onDelete: Cascade)
+
+  @@unique([providerId, weekday, startMinute])
+  @@map("working_hours")
+}
+
+model Booking {
+  id          String        @id @default(cuid())
+  customerId  String
+  providerId  String
+  serviceId   String
+  startsAt    DateTime
+  endsAt      DateTime
+  status      BookingStatus @default(CONFIRMED)
+  slotKey     String?       @unique
+  note        String?
+  cancelledAt DateTime?
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  customer User            @relation("CustomerBookings", fields: [customerId], references: [id])
+  provider ProviderProfile @relation(fields: [providerId], references: [id])
+  service  Service         @relation(fields: [serviceId], references: [id])
+
+  @@index([providerId, startsAt])
+  @@index([customerId, startsAt])
+  @@map("bookings")
+}
+
+model RefreshToken {
+  id        String    @id @default(cuid())
+  userId    String
+  tokenHash String    @unique
+  expiresAt DateTime
+  revokedAt DateTime?
+  createdAt DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("refresh_tokens")
+}
