@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>نوبت | رزرو نوبت آنلاین</title>
+    <meta
+      name="description"
+      content="نمایش ساده‌ی API نوبت‌دهی: انتخاب ارائه‌دهنده، دیدن ساعت‌های خالی و ثبت نوبت."
+    />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231c1917'/%3E%3Ctext x='32' y='45' font-size='36' text-anchor='middle' fill='%23f6f4ef' font-family='Tahoma'%3E%D9%86%3C/text%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand"><span class="mark">ن</span> نوبت</div>
+      <div class="account" id="account" hidden>
+        <span class="who" id="who" dir="auto"></span>
+        <button class="link" id="logout" type="button">خروج</button>
+      </div>
+    </header>
+
+    <main>
+      <section class="auth" id="auth-view">
+        <h1>نوبتت را بگیر</h1>
+        <p class="lede">
+          ارائه‌دهنده و خدمت را انتخاب کن، ساعت‌های خالی را ببین و در چند ثانیه
+          نوبت بگیر.
+        </p>
+
+        <form class="panel" id="auth-form">
+          <div class="tabs" role="tablist">
+            <button class="tab is-active" type="button" data-mode="login">
+              ورود
+            </button>
+            <button class="tab" type="button" data-mode="register">
+              ثبت‌نام
+            </button>
+          </div>
+
+          <label>
+            ایمیل
+            <input
+              name="email"
+              type="email"
+              dir="ltr"
+              required
+              autocomplete="email"
+              placeholder="you@example.com"
+            />
+          </label>
+
+          <label class="name-field" id="name-field" hidden>
+            نام و نام خانوادگی
+            <input name="fullName" autocomplete="name" />
+          </label>
+
+          <label>
+            رمز عبور
+            <input
+              name="password"
+              type="password"
+              dir="ltr"
+              required
+              minlength="8"
+              autocomplete="current-password"
+            />
+          </label>
+
+          <button class="primary" type="submit" id="auth-submit">ورود</button>
+
+          <p class="hint">
+            حساب نمونه:
+            <code dir="ltr">customer@nobat.dev</code> /
+            <code dir="ltr">Seed123!</code>
+          </p>
+        </form>
+      </section>
+
+      <section id="app-view" hidden>
+        <div class="layout">
+          <div class="column">
+            <div class="section-head">
+              <h2>ارائه‌دهنده‌ها</h2>
+              <span class="count" id="providers-count"></span>
+            </div>
+            <div class="stack" id="providers"></div>
+          </div>
+
+          <aside class="column">
+            <div class="section-head">
+              <h2>ساعت‌های خالی</h2>
+            </div>
+            <div class="panel muted" id="slots-panel">
+              یک خدمت را از فهرست انتخاب کن.
+            </div>
+
+            <div class="section-head">
+              <h2>نوبت‌های من</h2>
+            </div>
+            <div class="stack" id="bookings"></div>
+          </aside>
+        </div>
+      </section>
+    </main>
+
+    <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+    <script type="module" src="app.js"></script>
+  </body>
+</html>

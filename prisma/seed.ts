@@ -23,25 +23,25 @@ interface SeedProvider {
 const providers: SeedProvider[] = [
   {
     email: 'sara@nobat.dev',
-    fullName: 'Sara Ahmadi',
-    title: 'Dr. Sara Ahmadi',
-    bio: 'Dermatologist with a focus on general skin checkups.',
-    address: 'Valiasr St., Tehran',
+    fullName: 'سارا احمدی',
+    title: 'دکتر سارا احمدی',
+    bio: 'متخصص پوست، با تمرکز بر معاینه‌های عمومی پوست.',
+    address: 'تهران، خیابان ولیعصر',
     services: [
-      { title: 'General consultation', durationMin: 30, priceToman: 250_000 },
-      { title: 'Follow-up visit', durationMin: 20, priceToman: 150_000 },
-      { title: 'Full skin checkup', durationMin: 60, priceToman: 600_000 },
+      { title: 'ویزیت عمومی', durationMin: 30, priceToman: 250_000 },
+      { title: 'ویزیت پیگیری', durationMin: 20, priceToman: 150_000 },
+      { title: 'معاینه کامل پوست', durationMin: 60, priceToman: 600_000 },
     ],
   },
   {
     email: 'reza@nobat.dev',
-    fullName: 'Reza Karimi',
-    title: 'Reza Karimi',
-    bio: 'Physiotherapist working with sports injuries and posture.',
-    address: 'Shariati St., Tehran',
+    fullName: 'رضا کریمی',
+    title: 'رضا کریمی',
+    bio: 'فیزیوتراپیست؛ کار با آسیب‌های ورزشی و اصلاح وضعیت بدن.',
+    address: 'تهران، خیابان شریعتی',
     services: [
-      { title: 'Initial assessment', durationMin: 45, priceToman: 350_000 },
-      { title: 'Physiotherapy session', durationMin: 30, priceToman: 200_000 },
+      { title: 'ارزیابی اولیه', durationMin: 45, priceToman: 350_000 },
+      { title: 'جلسه فیزیوتراپی', durationMin: 30, priceToman: 200_000 },
     ],
   },
 ];
@@ -59,12 +59,25 @@ const weekdayHours = [
 async function seedAdmin(): Promise<void> {
   await prisma.user.upsert({
     where: { email: 'admin@nobat.dev' },
-    update: { fullName: 'Nobat Admin', role: Role.ADMIN },
+    update: { fullName: 'مدیر سامانه', role: Role.ADMIN },
     create: {
       email: 'admin@nobat.dev',
-      fullName: 'Nobat Admin',
+      fullName: 'مدیر سامانه',
       role: Role.ADMIN,
       passwordHash: await hash('Admin123!'),
+    },
+  });
+}
+
+async function seedCustomer(): Promise<void> {
+  await prisma.user.upsert({
+    where: { email: 'customer@nobat.dev' },
+    update: { fullName: 'مشتری نمونه', role: Role.CUSTOMER },
+    create: {
+      email: 'customer@nobat.dev',
+      fullName: 'مشتری نمونه',
+      role: Role.CUSTOMER,
+      passwordHash: await hash(SEED_PASSWORD),
     },
   });
 }
@@ -118,6 +131,7 @@ async function seedProvider(provider: SeedProvider): Promise<void> {
 
 async function main(): Promise<void> {
   await seedAdmin();
+  await seedCustomer();
 
   for (const provider of providers) {
     await seedProvider(provider);
@@ -125,6 +139,7 @@ async function main(): Promise<void> {
 
   console.log('Seed complete.');
   console.log('  admin@nobat.dev / Admin123!');
+  console.log(`  customer@nobat.dev / ${SEED_PASSWORD}`);
   console.log(`  sara@nobat.dev / ${SEED_PASSWORD}`);
   console.log(`  reza@nobat.dev / ${SEED_PASSWORD}`);
 }

@@ -4,6 +4,8 @@ import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 /** Shared between bootstrap() and the e2e tests so both behave identically. */
 export function configureApp(app: INestApplication): void {
   app.setGlobalPrefix('api');
+  // The demo frontend (web/) is served from a different origin.
+  app.enableCors();
   app.useGlobalPipes(
     new ValidationPipe({
       whitelist: true,
