@@ -1,0 +1,20 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+coverage/
+
+# Environment files (`.env.test` is committed on purpose)
+.env
+.env.local
+.env.*.local
+
+# Logs and editor noise
+*.log
+npm-debug.log*
+.DS_Store
+
+# Local database / prisma artifacts
+prisma/*.db
+prisma/*.db-journal
